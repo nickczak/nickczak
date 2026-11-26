@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an offline browser animation and a seamless README GIF.
+"""Generate an offline browser animation and a seamless README WebP.
 
 Install Pillow, then run: python3 generate.py
 Outputs are written alongside this script. No network requests are needed.
@@ -23,13 +23,12 @@ TOOLS = [
 ]
 ROOT = Path(__file__).resolve().parent
 W, H = 1000, 340
-SHADES = [.62 + .38 * i / 8 for i in range(9)]
 
 
 def brightness(depth):
     back = max(0, -depth)
     fade = back * back * (3 - 2 * back)
-    return SHADES[round((1 - fade) * 8)]
+    return 1 - .38 * fade
 
 
 def position(index, angle):
@@ -77,31 +76,25 @@ def main():
     html = (ROOT / 'template.html').read_text()
     (ROOT / 'preview.html').write_text(html.replace('__TOOLS__', json.dumps(TOOLS)).replace('__SECONDS__', str(args.seconds)))
     count = max(2, round(args.seconds * args.fps))
-    # Reserve index 255 for fully transparent pixels. Restore the background
-    # after each frame so moving badges do not leave trails.
-    # Reserve each badge's complete shade ramp so depth never needs colors
-    # borrowed from a different badge. Foreground colors stay at full brightness.
-    colors = [tuple(round(int(color[j:j + 2], 16) * light) for j in (1, 3, 5))
-              for _, color in TOOLS for light in SHADES]
-    colors += [(round(255 * light),) * 3 for light in SHADES]
-    colors += [(v, v, v) for v in range(0, 256, 16)]
-    assert len(colors) <= 255
-    palette = Image.new('P', (1, 1))
-    entries = [channel for color in colors for channel in color]
-    palette.putpalette(entries + [0] * (768 - len(entries)))
-    indexed = []
-    for i in range(count):
-        frame = render(math.tau * i / count).resize((800, 272), Image.Resampling.NEAREST)
-        quantized = frame.convert('RGB').quantize(palette=palette, dither=Image.Dither.NONE)
-        mask = frame.getchannel('A').point(lambda alpha: 255 if alpha == 0 else 0)
-        quantized.paste(255, mask=mask)
-        quantized.info['transparency'] = 255
-        indexed.append(quantized)
-    indexed[0].save(ROOT / 'tools-orbit.gif', save_all=True, append_images=indexed[1:],
-                    duration=round(100 / args.fps) * 10, loop=0, optimize=False,
-                    transparency=255, background=255, disposal=2)
+    frames = [
+        render(math.tau * i / count).resize((800, 272), Image.Resampling.LANCZOS)
+        for i in range(count)
+    ]
+    duration_ms = args.seconds * 1000
+    durations = [
+        round((i + 1) * duration_ms / count) - round(i * duration_ms / count)
+        for i in range(count)
+    ]
+    frames[0].save(
+        ROOT / 'tools-orbit.webp',
+        save_all=True,
+        append_images=frames[1:],
+        duration=durations,
+        loop=0,
+        lossless=True,
+    )
     render(.8).save(ROOT / 'poster.png')
-    print(f'Created preview.html, tools-orbit.gif ({count} frames), and poster.png')
+    print(f'Created preview.html, tools-orbit.webp ({count} frames), and poster.png')
 
 
 if __name__ == '__main__':

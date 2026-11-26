@@ -15,6 +15,6 @@ I build native engines, backend APIs, and the web applications around them.
 
 ---
   
-![Tool badges orbiting with foreground and background depth](assets/tools-orbit.gif)
+![Tool badges orbiting with foreground and background depth](assets/tools-orbit.webp)
 
 </div>
