@@ -6,7 +6,7 @@
 
 ### C++ systems · Backend development · Cloud infrastructure
 
-I build native engines, backend APIs, and the web applications around them.
+I enjoy solving complex problems through software, with a focus on performance, reliability, and security.
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-Visit-2563eb?style=for-the-badge)](https://nickczak.github.io/portfolio/)
 [![Résumé](https://img.shields.io/badge/Résumé-View-334155?style=for-the-badge)](https://github.com/nickczak/resume/blob/main/mainC.pdf)
